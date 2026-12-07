@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AppTests/AppTests.csproj" />
+  <Project Path="CatalogAPI/CatalogAPI.csproj" />
+  <Project Path="IntegrationTests/IntegrationTests.csproj" Id="9848bccd-b843-4970-96ed-7e9a5a6c9c80" />
+</Solution>
