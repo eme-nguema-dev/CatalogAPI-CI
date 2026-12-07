@@ -16,7 +16,7 @@
 
             if (n == 0 || n == 1)
             {
-                return n;
+                return 1;
             }
 
             int result = 1;
