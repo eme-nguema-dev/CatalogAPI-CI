@@ -6,10 +6,11 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+  checks: write
+
 jobs:
-  # ==========================================================
-  # JOB 1 : Compilation & Tests Unitaires
-  # ==========================================================
   unit-tests:
     name: Build & Unit Tests
     runs-on: ubuntu-latest
@@ -34,10 +35,24 @@ jobs:
           --no-build
           --configuration Release
           --logger "console;verbosity=detailed"
+          --logger "trx;LogFileName=UnitResults.trx"
+          --results-directory ./TestResults/UnitTests
 
-  # ==========================================================
-  # JOB 2 : Tests d'Intégration avec SQL Server (Docker)
-  # ==========================================================
+      - name: Upload Unit Tests Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: ./TestResults/UnitTests/*.trx
+
+      - name: Publish Unit Test Summary
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: 'Report - Unit Tests'
+          path: './TestResults/UnitTests/*.trx'
+          reporter: 'dotnet-trx'
+
   integration-tests:
     name: Integration Tests (SQL Server)
     runs-on: ubuntu-latest
@@ -80,3 +95,20 @@ jobs:
           --no-build
           --configuration Release
           --logger "console;verbosity=detailed"
+          --logger "trx;LogFileName=IntegrationResults.trx"
+          --results-directory ./TestResults/IntegrationTests
+
+      - name: Upload Integration Tests TRX
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-test-results
+          path: ./TestResults/IntegrationTests/*.trx
+
+      - name: Publish Integration Test Summary
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: 'Report - Integration Tests'
+          path: './TestResults/IntegrationTests/*.trx'
+          reporter: 'dotnet-trx'
